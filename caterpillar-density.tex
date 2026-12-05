@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=0.90in,right=0.90in,top=0.75in,bottom=0.78in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\C}{\mathcal C}
+\newcommand{\D}{\mathcal D}
+
+\title{The independent-set counts of caterpillars have density zero}
+\author{Lizhi Jiang}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We show that at most \(O(X^{1-1/14000})\) of the integers up to \(X\) occur
+as the number of independent sets of a caterpillar. This gives a negative
+answer to the positive-density interpretation of an observation of Chan,
+Heilman, and Panova. The proof encodes each caterpillar by two operations
+on rooted trees and uses the common power of two in the resulting counts
+to bound the number of distinct values. A variant covers trees with a
+logarithmically bounded number of vertices at distance at least two
+from a chosen path.
+\end{abstract}
+
+The empty set is included when counting independent sets. A caterpillar is a finite nonempty tree with a path such that every vertex outside the path is a leaf adjacent to the path. Write $i(T)$ for the number of independent sets of $T$ and let $\C=\{i(T):T\text{ is a caterpillar}\}$.
+
+\begin{theorem}\label{thm:main}
+For every real $X\geq 1$,
+\[
+  \bigl|\C\cap[1,X]\bigr|=O\!\left(X^{13999/14000}\right).
+\]
+In particular, $\C$ has natural density zero.
+\end{theorem}
+
+Chan, Heilman, and Panova reported in \cite[Section~6.6]{CHP} that caterpillar counts covered close to half the integers in their computations and conjectured that this behavior persists. Theorem~\ref{thm:main} rules out a positive limiting proportion in initial intervals. The same holds for intervals inside $[1,X]$ of length at least $\varepsilon X$, for each fixed $\varepsilon>0$, by dividing the bound by $\varepsilon X$. Linek's question for arbitrary trees remains open \cite{Linek}.
+
+\section{Rooted counts and a finite certificate}
+
+For a rooted tree, write $a$ and $b$ for the numbers of independent sets that contain and exclude the root, respectively, and set $I=a+b$. Deleting the root from a set containing it gives an injection into the sets that exclude it, so $0<a\leq b$. The single-vertex tree gives $(a,b)=(1,1)$.
+
+Consider two operations. Operation $A$ adds a leaf at the root and makes that leaf the new root. Operation $B$ adds a leaf at the root and keeps the old root. Their actions are
+\[
+  A(a,b)=(b,a+b),\qquad B(a,b)=(a,2b).
+\]
+Every caterpillar has a word in $A,B$ that constructs it. Start at one endpoint of a path as in the definition. At each path vertex, use $B$ to add all leaves attached to it, then use $A$ to move to the next path vertex, if one exists. Counting all words allows multiple encodings of the same tree.
+
+Put $e=\min(v_2(a),v_2(b))$. Divide both counts by $2^e$ and label the resulting parity patterns $(0,1),(1,1),(1,0)$ by $0,1,2$, respectively. Operation $A$ leaves $e$ unchanged and sends label $j$ to $j+1$ modulo~3. At labels 1 and 2, operation $B$ leaves $e$ unchanged and sends the label to 2. At label 0, $B$ increases $e$ by exactly one, since the reduced second count was odd. Every word therefore gives $2^e\mid I$.
+
+Use $u=2a/I\in[0,1]$ as the coordinate for the root counts. Each operation changes $I$ to $a+2b$, so the ratio of old to new $I$ and the two maps on the coordinate are
+\[
+  w(u)=\frac{2}{4-u},\qquad
+  A(u)=\frac{4-2u}{4-u},\qquad
+  B(u)=\frac{2u}{4-u}.
+\]
+Define
+\begin{align*}
+  F_0(u)&=501+72u+12u^2+4u^3,\\
+  F_1(u)&=733+180u+26u^2+60u^3,\\
+  F_2(u)&=592+187u+30u^2+62u^3.
+\end{align*}
+These polynomials satisfy $500<F_j(u)<1000$ on $[0,1]$. The contribution from the operations that leave $e$ unchanged obeys
+\begin{equation}\label{eq:transfer}
+  w(u)\Bigl(F_{j+1\bmod 3}(A(u))+\mathbf 1_{j\ne 0}F_2(B(u))\Bigr)
+  \leq \frac{999}{1000}F_j(u).
+\end{equation}
+To verify \eqref{eq:transfer}, multiply the right side minus the left side by $1000(4-u)^4$ and call the resulting polynomial $P_j(u)$. This has degree at most seven and integer coefficients. For $u=x/(x+y)$, the coefficients of $x^k y^{11-k}$ in $(x+y)^{11}P_j(x/(x+y))$, in increasing order of $k$, are listed below. Each row has strictly positive entries, which proves the inequality for $x,y\geq0$ with $x+y>0$, including both endpoints.
+\begin{center}
+\small
+\begin{tabular}{r|rrrrrr}
+$j$ & \multicolumn{6}{c}{$k=0,\ldots,5$}\\\hline
+0 & 255744 & 2187008 & 8291424 & 18610368 & 27914643 & 29937597\\
+1 & 196352 & 3069440 & 12064096 & 19939888 & 13752299 & 2983993\\
+2 & 232448 & 3844608 & 17044800 & 36539088 & 47968416 & 50124285\\[2pt]
+$j$ & \multicolumn{6}{c}{$k=6,\ldots,11$}\\\hline
+0 & 23799603 & 14068065 & 5959857 & 1662279 & 259337 & 15291\\
+1 & 7514501 & 18700711 & 17191613 & 7219119 & 1208371 & 14081\\
+2 & 52442304 & 48552543 & 30803040 & 11284979 & 1924944 & 70449
+\end{tabular}
+\end{center}
+The companion script \texttt{verify\_caterpillar\_upper.py} recomputes the coefficients and checks both contractions below using exact integer and rational arithmetic.
+
+\section{Counting the distinct values}
+
+Let $s=999/1000$ and give a word of final label $j$ the weight $W=I^{-s}2^{-13e}F_j(u)$. Since $w\geq1/2$, one has $w^s\leq2^{1/1000}w$. Equation~\eqref{eq:transfer} now bounds the total weight of the children that keep $e$ unchanged by $2^{1/1000}(999/1000)W$. At label 0, the extra $B$ child has the factor $2^{-13}$ for raising $e$, and the ratio of the new to old $F$ is at most 2. As $w^s\leq 1$, the weight sum over both children is bounded by $\kappa W$, where
+\[
+  \kappa=2^{1/1000}\left(\frac{999}{1000}+2\cdot2^{-13}\right)<1.
+\]
+For the last strict inequality, the expression in parentheses is $h/k=511613/512000$. The exact test is $2h^{1000}<k^{1000}$.
+
+The sum of weights of words of length $t$ is at most $W_0\kappa^t$, with $W_0=999\cdot2^{-s}$ the weight of the empty word. Since $F_j>500$, it follows that
+\begin{equation}\label{eq:weighted}
+  \sum_{\text{finite words}} I^{-s}2^{-13e}\leq \frac{W_0}{500(1-\kappa)}.
+\end{equation}
+Put $E=\lfloor(\log_2 X)/14000\rfloor$. For every distinct $m\in\C\cap[1,X]$ with $v_2(m)\leq E$, choose one representative word. It has $I=m$ and $e\leq E$, so its contribution in \eqref{eq:weighted} is at least $X^{-s}2^{-13E}$. Distinct $m$ give distinct words. Hence their number is at most $W_0X^s2^{13E}/(500(1-\kappa))$. The other values are all multiples of $2^{E+1}$, of which there are at most $X/2^{E+1}$ up to $X$. Both bounds are constant multiples of $X^{13999/14000}$, since $s+13/14000=1-1/14000$. This proves Theorem~\ref{thm:main}.
+
+\section{Trees close to a path and its leaves}
+
+For a tree $T$ and a path $P$ in it, denote by $D(T,P)$ the number of vertices of $T$ at distance at least two from $P$.
+
+\begin{corollary}\label{cor:near}
+Let $\D$ be the set of positive integers $m$ for which there is a finite nonempty tree $T$ and a path $P$ in $T$ with $i(T)=m$ and $D(T,P)\leq(\log_2 m)/40000$. Then
+\[
+  |\D\cap[1,X]|=O\!\left(X^{27999/28000}\right).
+\]
+\end{corollary}
+
+\begin{proof}
+Add an operation for each unlabelled rooted tree with $t\geq2$ vertices. Connect its root to the active root by one new edge and keep the active root. The new roots of these attached trees lie at distance one from the path being constructed, and their other $t-1$ vertices lie at distance at least two. Thus the attachment increases $D$ by $t-1$. The components of $T-P$ attach by a single edge each, so these operations together with $A,B$ construct every tree with a chosen path. If the attached tree has root counts $(c,d)$ in the same order as $(a,b)$, the active root counts become $(ad,b(c+d))$. Both multipliers are positive integers. Consequently $I$ and $e$ cannot decrease. There are at most $4^{t-1}$ unlabelled rooted tree types on $t$ vertices, since one can order the children to form a plane rooted tree and encode it by $2(t-1)$ opening and closing symbols.
+
+Use the weight $Wz^D$ with $z=2^{-20}$. In addition to the $A,B$ contributions, the total relative contribution from the extra operations is at most
+\[
+  2\sum_{\ell\geq 1} (4z)^\ell=\frac{8z}{1-4z}.
+\]
+The factor 2 bounds the ratio of the new to old $F$. The sum over all one-step extensions is therefore at most $\kappa'Wz^D$ for
+\[
+  \kappa'=2^{1/1000}\left(\frac{999}{1000}+2\cdot 2^{-13}
+             +\frac{8z}{1-4z}\right)<1.
+\]
+The same exact test, $2h^{1000}<k^{1000}$ for the fraction $h/k$ in parentheses, verifies this inequality. As in \eqref{eq:weighted}, summing all words gives a finite sum of $I^{-s}2^{-13e}z^D$. This also holds for the countably many allowed attachments, since the displayed geometric series bounds the total of their nonnegative contributions at each node.
+
+For $m\in\D\cap[1,X]$ choose a word for an admissible tree and path. Since $D\leq(\log_2 m)/40000$, the factor $z^D$ is at least $X^{-20/40000}$. Take $E=\lfloor(\log_2 X)/28000\rfloor$ and bound the number of low-valuation values by $O(X^s2^{13E}X^{20/40000})$. The high-valuation values again number at most $X/2^{E+1}$. Here $s+13/28000+20/40000=1-1/28000$, as required.
+\end{proof}
+
+\section*{Use of AI and reproducibility}
+OpenAI's Codex assisted with developing the proof, constructing and testing the finite certificate, and drafting this manuscript. The accompanying Python program checks the finite inequalities by exact arithmetic. The passage from these inequalities to the density statements is proved in the text.
+
+\begin{thebibliography}{2}
+\bibitem{Linek}
+V. Linek,
+\emph{Bipartite graphs can have any number of independent sets},
+Discrete Mathematics 76 (1989), no.~2, 131--136.
+
+\bibitem{CHP}
+Swee Hong Chan, Steven Heilman, and Greta Panova,
+\emph{Independent Sets and Continued Fractions}, 2026.
+\href{https://arxiv.org/abs/2604.19094}{arXiv:2604.19094}.
+\end{thebibliography}
+
+\end{document}
